@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, LogOut, Pencil, Trash2, Eye, EyeOff, RotateCcw, Archive, ScanEye, Upload, Undo2 } from 'lucide-react';
+import { Plus, Inbox, LogOut, Pencil, Trash2, Eye, EyeOff, RotateCcw, Archive, ScanEye, Upload, Undo2 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { AdminConfirmDialog } from '../../components/admin/AdminConfirmDialog';
@@ -227,6 +227,12 @@ export const AdminArticlesPage = () => {
             <p className={type.bodySm}>{t('admin.articles.subtitle')}</p>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              to="/admin/inquiries"
+              className={`inline-flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-lg hover:border-[#00A29A] hover:text-[#00A29A] ${type.btn}`}
+            >
+              <Inbox className="w-4 h-4" /> {t('admin.inquiries.nav')}
+            </Link>
             <Link
               to="/admin/articles/new"
               className={`inline-flex items-center gap-2 px-4 py-2 bg-[#00A29A] hover:bg-[#008f88] text-white rounded-lg ${type.btnStrong}`}

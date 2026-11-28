@@ -1,11 +1,12 @@
 // src/App.jsx
-import { Routes, Route } from 'react-router-dom'; // ✅ Только Routes и Route, без BrowserRouter
+import { Routes, Route, useLocation } from 'react-router-dom'; // ✅ Только Routes и Route, без BrowserRouter
 import { useEffect, useLayoutEffect, useState } from 'react';
 
 // Layout & Sections
 import { Navigation } from './components/layout/Navigation';
 import { Footer } from './components/layout/Footer';
 import { BackToTop } from './components/ui/BackToTop';
+import { MobileContactBar } from './components/layout/MobileContactBar';
 import { HeroSection } from './components/sections/HeroSection';
 import { IndustriesStrip } from './components/sections/IndustriesStrip';
 import { ProductShowcase } from './components/sections/ProductShowcase';
@@ -39,6 +40,7 @@ import { TermsOfService } from './pages/legal/TermsOfService';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminArticlesPage } from './pages/admin/AdminArticlesPage';
 import { AdminArticleEditPage } from './pages/admin/AdminArticleEditPage';
+import { AdminInquiriesPage } from './pages/admin/AdminInquiriesPage';
 import { RequireAdmin } from './components/admin/RequireAdmin';
 import { PageSEO } from './components/seo/PageSEO';
 import { buildOrganizationSchema } from './seo/organizationSchema';
@@ -111,6 +113,9 @@ export default function App() {
   const [galleryProduct, setGalleryProduct] = useState(null);
   const [galleryInitialIndex, setGalleryInitialIndex] = useState(0);
 
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+
   useEffect(() => preloadQrCodes(), []);
 
   const openProductGallery = (product, index = 0) => {
@@ -126,7 +131,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-[#00A29A]/30 selection:text-[#00A29A] overflow-x-hidden">
+    <div className={`min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-[#00A29A]/30 selection:text-[#00A29A] overflow-x-hidden ${isAdmin ? '' : 'max-md:pb-[calc(3.5rem+env(safe-area-inset-bottom))]'}`}>
 
       {/* Маршруты */}
       <Routes>
@@ -147,11 +152,20 @@ export default function App() {
             </RequireAdmin>
           }
         />
+        <Route
+          path="/admin/inquiries"
+          element={
+            <RequireAdmin>
+              <AdminInquiriesPage />
+            </RequireAdmin>
+          }
+        />
         <Route path="/en/*" element={<LangGate lang="en">{publicRoutes}</LangGate>} />
         <Route path="/*" element={<LangGate lang="zh">{publicRoutes}</LangGate>} />
       </Routes>
 
       <BackToTop />
+      <MobileContactBar onWeChatClick={() => setWechatModal(true)} />
 
       {/* Глобальные модалки */}
       {lightboxImg && <LightboxModal image={lightboxImg} onClose={() => setLightboxImg(null)} />}
