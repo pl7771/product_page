@@ -48,7 +48,7 @@ const migrateFromJson = (db) => {
   console.log(`Migrated ${articles.length} article(s) from articles.json → articles.db`);
 };
 
-const db = (() => {
+export const db = (() => {
   ensureDataDir();
   const connection = new DatabaseSync(DB_PATH);
   connection.exec('PRAGMA journal_mode = WAL');

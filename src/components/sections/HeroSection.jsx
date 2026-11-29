@@ -1,4 +1,4 @@
-import { ArrowRight, Play, Wind, Droplets, Snowflake, ShieldCheck } from 'lucide-react';
+import { ArrowRight, MessageCircle, Wind, Droplets, Snowflake, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { OptimizedImage } from '../ui/OptimizedImage';
 import { type } from '../../styles/typography';
@@ -79,7 +79,7 @@ export const HeroSection = () => {
               href="#contact"
               className={`group inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/18 backdrop-blur-md text-white ${type.btn} rounded-xl border border-white/25 hover:border-white/40 transition-all`}
             >
-              <Play className="w-5 h-5" />
+              <MessageCircle className="w-5 h-5" />
               {t('hero.ctaSecondary')}
             </a>
           </div>

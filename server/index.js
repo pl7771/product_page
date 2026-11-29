@@ -23,6 +23,16 @@ import {
   UPLOADS_URL_PREFIX,
 } from './uploads.js';
 import { requestDeploy } from './deployTrigger.js';
+import {
+  addInquiry,
+  deleteInquiry,
+  getInquiry,
+  isRateLimited,
+  notifyInquiry,
+  parseInquiry,
+  readInquiries,
+  setInquiryStatus,
+} from './inquiries.js';
 
 const PORT = Number(process.env.PORT) || 3001;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -30,6 +40,9 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 seedArticlesIfMissing(readArticles, upsertArticle);
 
 const app = express();
+
+// Behind nginx: take the client IP from X-Forwarded-For (needed for rate limiting).
+app.set('trust proxy', 'loopback');
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
@@ -205,6 +218,39 @@ app.delete('/api/articles/:id', requireAdmin, (req, res) => {
   }
 
   deleteArticle(req.params.id);
+  res.status(204).end();
+});
+
+/* ---------- Inquiries (询盘) ---------- */
+
+app.post('/api/inquiries', (req, res) => {
+  const { inquiry, error } = parseInquiry(req.body);
+  // Pretend success to bots that filled the honeypot.
+  if (error === 'spam') return res.status(201).json({ ok: true });
+  if (error) return res.status(400).json({ error });
+
+  const ip = req.ip || '';
+  if (isRateLimited(ip)) return res.status(429).json({ error: 'rate_limited' });
+
+  const saved = addInquiry(inquiry, ip);
+  notifyInquiry(saved);
+  res.status(201).json({ ok: true, id: saved.id });
+});
+
+app.get('/api/admin/inquiries', requireAdmin, (_req, res) => {
+  res.json(readInquiries());
+});
+
+app.patch('/api/admin/inquiries/:id', requireAdmin, (req, res) => {
+  if (!getInquiry(req.params.id)) return res.status(404).json({ error: 'not_found' });
+  const saved = setInquiryStatus(req.params.id, req.body?.status);
+  if (!saved) return res.status(400).json({ error: 'invalid_status' });
+  res.json(saved);
+});
+
+app.delete('/api/admin/inquiries/:id', requireAdmin, (req, res) => {
+  if (!getInquiry(req.params.id)) return res.status(404).json({ error: 'not_found' });
+  deleteInquiry(req.params.id);
   res.status(204).end();
 });
 
